@@ -472,6 +472,7 @@ let trainingSet = { items: [], scenes: {} };
 const RENAME_DIR = !app.isPackaged && fs.existsSync(path.join(__dirname, "..", "scenarios")) ? path.join(__dirname, "..", "scenarios") : null;
 try {
   trainingSet = JSON.parse(fs.readFileSync(path.join(__dirname, "training-set.json"), "utf-8"));
+  require("./five-host.cjs").register(trainingSet);
 } catch {}
 
 // creator-lobby-split-v1 (user, 14 Nov 2026): Creator edits no longer change the VALORANT Training drills (the
@@ -498,6 +499,7 @@ function runNodeTool(args, env) {
 async function rebuildTrainingSet() {
   await runNodeTool(["scripts/build-scenarios.mjs"]);
   trainingSet = JSON.parse(fs.readFileSync(path.join(__dirname, "training-set.json"), "utf-8"));
+  require("./five-host.cjs").register(trainingSet);
 }
 // The scenarios/ file of a VALORANT Training drill: { file, text, data } or null.
 function scenarioFile(code) {
@@ -1077,7 +1079,7 @@ async function handle(req, res) {
   }
   const mod = safeJoin(MODS, requested, ""); // path-guard-v1
   if (mod && isFile(mod)) {
-    const body = fs.readFileSync(mod);
+    const body = path.basename(mod) === "CnrSARj_.js" ? Buffer.from(require("./five-host.cjs").patch(fs.readFileSync(mod,"utf8"))) : fs.readFileSync(mod);
     res.writeHead(200, {
       "Content-Type": MIME[path.extname(mod).toLowerCase()] || "application/octet-stream",
       "Content-Length": body.length,
@@ -1100,6 +1102,7 @@ async function handle(req, res) {
   let mime = info.mime || MIME[path.extname(file).toLowerCase()];
   if (!mime) mime = path.basename(urlPath).includes(".") ? "application/octet-stream" : "text/html";
   let data = fs.readFileSync(file);
+  if (path.basename(file) === "CnrSARj_.js") data = Buffer.from(require("./five-host.cjs").patch(data.toString()));
   // Game pages load the chosen interface language first (LANG_HEAD); the Studio gets it above.
   if (/^\/aim(\/|$)/.test(urlPath) && mime.startsWith("text/html")) {
     data = Buffer.from(data.toString("utf-8").replace(/<head[^>]*>/i, (m) => m + LANG_HEAD), "utf-8");
