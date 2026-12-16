@@ -231,6 +231,7 @@ const UI_SCRIPTS = [
   ["ENEMY RANK CARDS", ENEMY_RANK_CARDS_JS],
   ["AIM RUSH BOTS", AIM_RUSH_BOTS_JS],
   ["MATCH LOBBY", MATCH_LOBBY_JS],
+  ["FIVE", fs.readFileSync(path.join(__dirname, "five.js"), "utf-8")],
   ["PLAYLIST", PLAYLIST_JS],
   ["AGENT PICKER", AGENT_PICKER_JS],
   ["SCOPE ZOOM SETTING", SCOPE_ZOOM_SETTING_JS],
